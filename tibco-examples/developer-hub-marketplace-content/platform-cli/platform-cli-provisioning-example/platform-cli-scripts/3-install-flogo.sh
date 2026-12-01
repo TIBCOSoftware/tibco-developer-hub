@@ -3,6 +3,7 @@ set -e
 source 0-common-script-functions.sh
 
 profile="${1:-initialProfile}"
+start_e2e=$(date +%s)
 version=v$(date +%s)
 # Data Plane NAME
 DP_NAME="${2:-Dataplane_$version}"
@@ -17,9 +18,9 @@ RESOURCE_INSTANCE_NAME_INGRESS="${6:-IngressResourceFlogo_$version}"
 # Storage Class for the Resource Instance
 RESOURCE_INSTANCE_STORAGE_CLASS="${7:-gp2}"
 # Ingress Class for the Resource Instance
-RESOURCE_INSTANCE_INGRESS_CLASS="${8:-Nginx}"
+RESOURCE_INSTANCE_INGRESS_CLASS="${8:-traefik}"
 # Ingress Controller for the Resource Instance
-RESOURCE_INSTANCE_INGRESS_CONTROLLER="${9:-Nginx}"
+RESOURCE_INSTANCE_INGRESS_CONTROLLER="${9:-Traefik}"
 
 
 echo "---------- Installing a The Flogo capability  -----------------------";
@@ -52,7 +53,7 @@ tibcop tplatform:validate --type=dataplane -n "$DP_NAME" -s "exists" --profile "
 # Step 2] Setup prerequisites
 # Create Resource Instances
 echo "Available Resources:"
-# tibcop tplatform:list-resources --profile "PM CP"
+# tibcop tplatform:list-resources --profile "<Your_CLI_Profile>"
 tibcop tplatform:list-resources --profile "$profile"
 echo "Current resources instance:"
 tibcop tplatform:list-resource-instances --dataplane-name "$DP_NAME" --profile "$profile"
@@ -114,7 +115,7 @@ echo "Capability ID: $CAPABILITY_ID"
 echo "Waiting for the Flogo Capability to be up..."
 counter=0
 max_retry=120
-# tibcop tplatform:validate --type capability --dataplane-id="d15ap9oocqe9imoh33ig" --id "d15ar58ocqe9imoh33m0" -s "green" --profile "PM CP"
+# tibcop tplatform:validate --type capability --dataplane-id="<Dataplane_ID>" --id "<Capability_ID>" -s "green" --profile "<Your_CLI_Profile>"
 until tibcop tplatform:validate --type capability --dataplane-id="$DATAPLANE_ID" --id "$CAPABILITY_ID" --state "green" --profile "$profile"
 do
    sleep 3

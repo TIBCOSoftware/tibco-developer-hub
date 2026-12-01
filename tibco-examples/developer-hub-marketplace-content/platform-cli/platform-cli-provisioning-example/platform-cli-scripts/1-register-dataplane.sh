@@ -3,7 +3,7 @@ set -e
 source 0-common-script-functions.sh
 
 profile="${1:-initialProfile}"
-# profile="PM CP"
+# profile="<Your_CLI_Profile>"
 
 echo "-------------------- Installing a Dataplane -------------------------";
 echo "-- Profile: $profile"
@@ -32,7 +32,7 @@ echo "Refreshing token for profile: $profile"
 tibcop refresh-token --profile "$profile"
 
 echo "Current dataplanes:"
-# tibcop tplatform:list-dataplanes --json --profile "PM CP"
+# tibcop tplatform:list-dataplanes --json --profile "<Your_CLI_Profile>"
 # tibcop tplatform:list-dataplanes --profile "$profile" --json | jq -r '["ID","NAME"], ["--","------"], (.[] | [.id, .name]) | @tsv'
 tibcop tplatform:list-dataplanes --profile "$profile"
 

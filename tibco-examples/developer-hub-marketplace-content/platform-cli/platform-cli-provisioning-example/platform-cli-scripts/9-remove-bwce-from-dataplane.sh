@@ -10,10 +10,7 @@ version=v$(date +%s)
 # Data Plane NAME
 DP_NAME="${2:-Dataplane_$version}"
 
-# Developer Hub Name
-DEVHUB_NAME="${3:-DEVHUB_$version}"
-
-echo "---------  Removing a Developer Hub from a Dataplane --------------------";
+echo "---------------  Removing BWCE from a Dataplane ------------------------";
 echo "-- Profile: $profile"
 echo "-------------------------------------------------------------------------";
 echo "---- Settings: "
@@ -27,7 +24,7 @@ echo "Current dataplanes:"
 tibcop tplatform:list-dataplanes --profile "$profile"
 
 echo "Current capability instances in the dataplane:"
-# tibcop tplatform:list-capability-instances --dataplane-name="TEST_v1749810302" --profile "PM CP"
+# tibcop tplatform:list-capability-instances --dataplane-name="<Your_Dataplane_Name>" --profile "<Your_CLI_Profile>"
 tibcop tplatform:list-capability-instances --dataplane-name="$DP_NAME" --profile "$profile"
 
 
@@ -52,15 +49,13 @@ tibcop tplatform:list-capability-instances --dataplane-name="$DP_NAME" --profile
 DATAPLANE_ID=$(tibcop tplatform:list-dataplanes --json --profile "$profile" | jq --arg NAME "$DP_NAME" '.[] | select(.name == $NAME) | .id' | sed 's/"//g')
 echo "Dataplane ID: $DATAPLANE_ID"
 
-CAPABILITY_ID=$(tibcop tplatform:list-capability-instances --dataplane-id="$DATAPLANE_ID" --json --profile "$profile" | jq --arg NAME "$DEVHUB_NAME" '.[] | select(.name == $NAME) | .id' | sed 's/"//g')
+CAPABILITY_ID=$(tibcop tplatform:list-capability-instances --dataplane-id="$DATAPLANE_ID" --json --profile "$profile" | jq --arg NAME "BWCE" '.[] | select(.name == $NAME) | .id' | sed 's/"//g')
 echo "Capability ID: $CAPABILITY_ID"
-
-#
 
 #  Delete a capability instance from a dataplane
 # tibcop tplatform:delete-capability-instance --id "$CAPABILITY_ID" --dataplane-name="$DP_NAME" --debug --profile "$profile"
-echo "Runnning command:|tibcop tplatform:delete-capability-instance --id TIBCOHUB --dataplane-name=\"$DP_NAME\" --debug --profile \"$profile\"|"
-tibcop tplatform:delete-capability-instance --id TIBCOHUB --dataplane-name="$DP_NAME" --debug --profile "$profile"
+echo "Runnning command:|tibcop tplatform:delete-capability-instance --id BWCE --dataplane-name=\"$DP_NAME\" --debug --profile \"$profile\"|"
+tibcop tplatform:delete-capability-instance --id BWCE --dataplane-name="$DP_NAME" --debug --profile "$profile"
 
-echo "Capability instances in the dataplane (After removing Developer Hub):"
+echo "Capability instances in the dataplane (After removing BWCE):"
 tibcop tplatform:list-capability-instances --dataplane-name="$DP_NAME" --profile "$profile"

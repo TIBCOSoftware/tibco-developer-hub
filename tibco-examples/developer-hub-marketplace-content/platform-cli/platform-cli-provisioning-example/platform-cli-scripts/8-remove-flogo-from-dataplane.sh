@@ -24,7 +24,7 @@ echo "Current dataplanes:"
 tibcop tplatform:list-dataplanes --profile "$profile"
 
 echo "Current capability instances in the dataplane:"
-# tibcop tplatform:list-capability-instances --dataplane-name="TEST_v1749810302" --profile "PM CP"
+# tibcop tplatform:list-capability-instances --dataplane-name="<Your_Dataplane_Name>" --profile "<Your_CLI_Profile>"
 tibcop tplatform:list-capability-instances --dataplane-name="$DP_NAME" --profile "$profile"
 
 

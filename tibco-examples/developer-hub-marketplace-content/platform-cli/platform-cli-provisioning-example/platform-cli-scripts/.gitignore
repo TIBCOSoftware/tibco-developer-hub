@@ -1,0 +1,3 @@
+# Generated when the scripts run: register-dp.sh holds the credentials of the dataplane registration
+register-dp.sh
+unregister-dp.sh

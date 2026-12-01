@@ -5,6 +5,7 @@ set -e
 source 0-common-script-functions.sh
 
 profile="${1:-initialProfile}"
+start_e2e=$(date +%s)
 version=v$(date +%s)
 
 # Data Plane NAME
@@ -20,9 +21,9 @@ RESOURCE_INSTANCE_NAME_INGRESS="${6:-IngressResourceBW5CE_$version}"
 # Storage Class for the Resource Instance
 RESOURCE_INSTANCE_STORAGE_CLASS="${7:-gp2}"
 # Ingress Class for the Resource Instance
-RESOURCE_INSTANCE_INGRESS_CLASS="${8:-Nginx}"
+RESOURCE_INSTANCE_INGRESS_CLASS="${8:-traefik}"
 # Ingress Controller for the Resource Instance
-RESOURCE_INSTANCE_INGRESS_CONTROLLER="${9:-Nginx}"
+RESOURCE_INSTANCE_INGRESS_CONTROLLER="${9:-Traefik}"
 
 
 echo "---------- Installing a The BW5CE capability  -----------------------";
