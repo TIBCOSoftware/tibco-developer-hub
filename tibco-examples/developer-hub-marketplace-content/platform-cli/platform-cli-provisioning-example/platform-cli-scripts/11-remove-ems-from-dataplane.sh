@@ -29,7 +29,7 @@ tibcop tplatform:list-capability-instances --dataplane-name="$DP_NAME" --profile
 DATAPLANE_ID=$(tibcop tplatform:list-dataplanes --json --profile "$profile" | jq --arg NAME "$DP_NAME" '.[] | select(.name == $NAME) | .id' | sed 's/"//g')
 echo "Dataplane ID: $DATAPLANE_ID"
 
-# The EMS instance is named <ems name>-<ems use>, so look it up by its capability
+# The EMS instance name depends on how it was provisioned (<ems name>, or <ems name>-<label>), so look it up by its capability
 CAPABILITY_ID=$(tibcop tplatform:list-capability-instances --dataplane-id="$DATAPLANE_ID" --json --profile "$profile" | jq -r '[.[] | select(.capability == "EMS")][0].id // empty')
 echo "Capability ID: $CAPABILITY_ID"
 if [ -z "$CAPABILITY_ID" ]; then

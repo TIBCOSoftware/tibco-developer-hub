@@ -2,6 +2,8 @@
 set -e
 echo "--------------------- End To End Platform Script -----------------------";
 start_e2e=$(date +%s)
+# Needs the TIBCO Platform CLI (tibcop) 1.22 or later, the scripts stop on an older version.
+# Download: https://www.tibco.com/downloads/12464 (check with: tibcop --version)
 source 0-common-script-functions.sh
 
 # Run a login
@@ -185,10 +187,8 @@ bw5ce_path_prefix="/tibco/bw5ce/$version"
 #################################
 # EMS Configuration
 #################################
-# EMS server name (lowercase letters, digits and -), the EMS instance is named <ems_name>-<ems_use>
+# EMS server name (lowercase letters, digits and -), also the name of the EMS capability instance
 ems_name="$use_case_lower-ems"
-# EMS server environment label shown on the capability card (e.g. dev, prod, qa)
-ems_use="dev"
 # EMS server sizing (small, medium or large)
 ems_sizing="small"
 # EMS resource instance name for the message data storage
@@ -199,10 +199,6 @@ ems_msg_storage_class_name="ebs-gp3"
 ems_ri_name_log_storage="$ems_ri_name_msg_storage"
 # EMS logs Storage Class Name
 ems_log_storage_class_name="$ems_msg_storage_class_name"
-# EMS storage types: storageClass (a volume per EMS pod) or sharedStorageClass (one volume shared by the EMS pods,
-# needs a storage class that supports ReadWriteMany, e.g. efs-sc)
-ems_msg_storage_type="storageClass"
-ems_log_storage_type="storageClass"
 # EMS needs activation before it is provisioned. Set the URL of your TIBCO Activation Service to create an activation
 # server with this name on the dataplane. Leave the URL empty to link the global activation server with this name,
 # or to use the license file that is uploaded for the dataplane (Control Plane UI: Data Plane > Activation). Without
@@ -308,7 +304,7 @@ fi
 
 if [ "$do_install_ems" = true ]; then
   echo "Installing EMS..."
-  ./6-install-ems.sh "$platform_cli_profile" "$dataplane_name" "$ems_name" "$ems_use" "$ems_sizing" "$ems_ri_name_msg_storage" "$ems_msg_storage_class_name" "$ems_ri_name_log_storage" "$ems_log_storage_class_name" "$ems_msg_storage_type" "$ems_log_storage_type" "$ems_activation_server_name" "$ems_activation_server_url" "$non_interactive"
+  ./6-install-ems.sh "$platform_cli_profile" "$dataplane_name" "$ems_name" "$ems_sizing" "$ems_ri_name_msg_storage" "$ems_msg_storage_class_name" "$ems_ri_name_log_storage" "$ems_log_storage_class_name" "$ems_activation_server_name" "$ems_activation_server_url" "$non_interactive"
 fi
 
 if [ "$do_deploy_flogo_app" = true ]; then

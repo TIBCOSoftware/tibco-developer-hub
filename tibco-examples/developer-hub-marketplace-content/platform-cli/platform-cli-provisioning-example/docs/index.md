@@ -45,19 +45,21 @@ In this way you can quickly setup environments on the TIBCO Platform
 ## Prerequisites
 
 - A TIBCO Control Plane subscription and a user with the **Data Plane Manager** and **Capability Manager** permissions.
-- The TIBCO Platform CLI (`tibcop`). Download it from the **Downloads** page of your Control Plane, so that its version matches the Control Plane. The EMS scripts need CLI version 1.21 or later (`tibcop --version`).
+- The TIBCO Platform CLI (`tibcop`) **version 1.22 or later is required**. Download it from [https://www.tibco.com/downloads/12464](https://www.tibco.com/downloads/12464) and check the installed version with `tibcop --version` (it prints e.g. `@tibco/tp-cli/1.22.0 ...`). The scripts check the version first and stop with an error when `tibcop` is missing or older. The scripts are tested with CLI 1.22 against TIBCO Control Plane 1.22.
+  - The scripts sign in with your CLI profile (`--profile`). From CLI 1.22, the environment variables `TIBCOP_CLI_CPURL` and `TIBCOP_CLI_OAUTH_TOKEN` can't be combined with `--profile`, so the scripts unset them.
 - A Kubernetes cluster for the dataplane, with `kubectl` and `helm` connected to it (the current kube context). Registering a dataplane runs the helm commands that the Control Plane generates, and unregistering it cleans them up again.
 - Storage classes and an ingress controller on the cluster. The defaults in **run_tibco_platform_scripts.sh** are for AWS EKS (the storage classes `gp2`, `ebs-gp3` and `efs-sc`, and Traefik). Change them to the ones of your cluster (`kubectl get storageclass,ingressclass`).
 - `bash` and [jq](https://jqlang.org/). The app scripts also need [yq](https://github.com/mikefarah/yq) and `unzip`.
 
 ## Quick start
 
-1. Sign in with the CLI. The first time, `tibcop initialize` creates a profile: it asks for the URL of your Control Plane and opens the browser to sign in. After that, `tibcop login --profile "<Your_CLI_Profile>"` signs in again, and `tibcop list-profiles` shows your profiles.
-2. Connect `kubectl` to the dataplane cluster and check it with `kubectl config current-context`.
-3. Go to the **platform-cli-scripts** folder. The scripts must run from there.
-4. In **run_tibco_platform_scripts.sh**, set `platform_cli_profile`, `fqdn_base` and `use_case` (see [Configuration](#configuration)). Then set the `do_*` flags of the steps you want to run to `true`, for example `do_install_dataplane=true` and `do_install_flogo=true`.
-5. Run `./run_tibco_platform_scripts.sh`. It stops before it changes anything when a value that the selected steps need still has its placeholder.
-6. The dataplane is named `<use_case>_<version>`, where the version is `v` followed by a timestamp (the script prints it). To remove the environment later, set `version` to that version (e.g. `version="v1765976027"`), set the install flags back to `false`, set the `do_remove_*` flags to `true` and run the script again.
+1. Install the TIBCO Platform CLI **1.22 or later** from [https://www.tibco.com/downloads/12464](https://www.tibco.com/downloads/12464), and check it with `tibcop --version`.
+2. Sign in with the CLI. The first time, `tibcop initialize` creates a profile: it asks for the URL of your Control Plane and opens the browser to sign in. After that, `tibcop login --profile "<Your_CLI_Profile>"` signs in again, and `tibcop list-profiles` shows your profiles.
+3. Connect `kubectl` to the dataplane cluster and check it with `kubectl config current-context`.
+4. Go to the **platform-cli-scripts** folder. The scripts must run from there.
+5. In **run_tibco_platform_scripts.sh**, set `platform_cli_profile`, `fqdn_base` and `use_case` (see [Configuration](#configuration)). Then set the `do_*` flags of the steps you want to run to `true`, for example `do_install_dataplane=true` and `do_install_flogo=true`.
+6. Run `./run_tibco_platform_scripts.sh`. It stops before it changes anything when the CLI is older than 1.22, or when a value that the selected steps need still has its placeholder.
+7. The dataplane is named `<use_case>_<version>`, where the version is `v` followed by a timestamp (the script prints it). To remove the environment later, set `version` to that version (e.g. `version="v1765976027"`), set the install flags back to `false`, set the `do_remove_*` flags to `true` and run the script again.
 
 ## Configuration
 
@@ -173,20 +175,18 @@ The EMS (TIBCO Enterprise Message Service) capability runs an EMS fault tolerant
 
 ```bash
 ems_name="$use_case_lower-ems"
-ems_use="dev"
 ems_sizing="small"
 ems_ri_name_msg_storage="StorageResourceEMS_$version"
 ems_msg_storage_class_name="ebs-gp3"
 ems_ri_name_log_storage="$ems_ri_name_msg_storage"
 ems_log_storage_class_name="$ems_msg_storage_class_name"
-ems_msg_storage_type="storageClass"
-ems_log_storage_type="storageClass"
 ems_activation_server_name="ActivationServer_$version"
 ems_activation_server_url=""
 ```
 
-- `ems_name` is the EMS server name (lowercase letters, digits and `-`). It is used for the Kubernetes resource names, and the EMS instance on the Control Plane is named `<ems_name>-<ems_use>`. `ems_use` is the environment label on the capability card (e.g. `dev`, `prod`, `qa`) and `ems_sizing` is `small`, `medium` or `large`. Note: the 1.22 Control Plane ignores `--ems-use` from the CLI, so the instance can also be named just `<ems_name>`.
-- The message data and the logs each need a storage resource instance. When the log storage has the same name as the message data storage, they share one resource instance. Use block storage (e.g. `ebs-gp3` or `gp2`) with the storage type `storageClass` (a volume per EMS pod). The storage type `sharedStorageClass` (one volume shared by the EMS pods, typically for the logs) needs a storage class that supports ReadWriteMany, such as `efs-sc`. The storage cannot be changed once EMS is running: you have to remove and install EMS again.
+- `ems_name` is the EMS server name (lowercase letters, digits and `-`). It is the name of the EMS capability instance on the Control Plane, and it is used for the Kubernetes resource names. `ems_sizing` is `small`, `medium` or `large`.
+- The message data and the logs each need a storage resource instance, and EMS stores them on the storage class of that resource instance. When the log storage has the same name as the message data storage, they share one resource instance. Use block storage (e.g. `ebs-gp3` or `gp2`) for the message data: it is the main factor in the EMS performance. The storage cannot be changed once EMS is running: you have to remove and install EMS again.
+- The CLI (1.22) has no options for the environment label, the production checkbox or the shared log storage of the Control Plane UI. Older CLI versions had `--ems-use` and `--ems-{msg,log}-storage-{name,type}`; CLI 1.22 rejects them (`Nonexistent flags`).
 - EMS needs **activation** before it is provisioned. Without it the EMS pre-install job fails ("EMS Requires Dataplane Activation to be configured") and the Control Plane rolls the installation back. `tibcop` then only shows `504 Gateway Time-out` followed by `TypeError: first argument must be a string or instance of Error`, or `CP-20000 Provisioning capability failed … Failed to provision chart(s)`. **6-install-ems.sh** uses the activation server of the dataplane when it has one. Otherwise, when `ems_activation_server_url` is set to the URL of your TIBCO Activation Service, it creates an activation server resource instance with the name `ems_activation_server_name` on the dataplane (`tibcop tplatform:create-activation-server-resource-instance`). When the URL is empty, it links the global (subscription level) activation server with that name to the dataplane (`tibcop tplatform:link-resource-instance-to-dataplane`).
 - If the dataplane still has no activation, the script **waits for you to set it up**. In the Control Plane UI, go to Data Planes > your dataplane > Data Plane configuration > Activation and upload a license file (or click Use Global License File), or add a TIBCO Activation Service URL. The CLI has no command for license files; the REST alternative is `PUT /cp/api/v1/data-planes/{id}/license`. Then press Enter and the script checks again. You can also type `c` to continue anyway, `s` to skip the EMS installation, or `q` to quit. The script detects a license file by the secret `cp-license-file-secret` that the Control Plane deploys in the dataplane namespace, so it needs `kubectl` access to the dataplane cluster (the current kube context, the same one used to register the dataplane). Without that access it can't check the license file, and Enter continues the installation.
 - With `non_interactive=true` (or when the script does not run in a terminal) the script does not wait: it stops with an error when the dataplane has no activation, and continues when it can't check the license file. When the provisioning fails, the script stops with the commands to find the cause on the dataplane. After a `504 Gateway Time-out` it first checks for a few minutes whether the EMS capability instance appears, since the installation can still be running.

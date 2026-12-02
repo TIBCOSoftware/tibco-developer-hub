@@ -4,6 +4,44 @@
 # Kubeconfig file to use
 # export KUBECONFIG=$PWD/cluster.yaml
 
+# The scripts use --profile. From CLI 1.22 these environment variables set --cpurl/--token, and then every command
+# that also gets --profile fails, so they must not be set for the scripts
+unset TIBCOP_CLI_CPURL TIBCOP_CLI_OAUTH_TOKEN
+
+#################################
+# TIBCO Platform CLI version check
+#################################
+TIBCOP_MIN_VERSION="1.22"
+TIBCOP_DOWNLOAD_URL="https://www.tibco.com/downloads/12464"
+
+# Stops the script when tibcop is missing or older than TIBCOP_MIN_VERSION (checked once, child scripts skip it)
+check_tibcop_version() {
+  local found="" rest major minor min_major min_minor
+  if [ -n "${TIBCOP_VERSION_CHECKED:-}" ]; then
+    return 0
+  fi
+  if command -v tibcop >/dev/null 2>&1; then
+    found=$(tibcop --version 2>/dev/null | grep -oE 'tp-cli/[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)
+    found="${found#tp-cli/}"
+  fi
+  major="${found%%.*}"; rest="${found#*.}"; minor="${rest%%.*}"
+  min_major="${TIBCOP_MIN_VERSION%%.*}"; rest="${TIBCOP_MIN_VERSION#*.}"; min_minor="${rest%%.*}"
+  if [ -z "$found" ] || [ "$major" -lt "$min_major" ] || { [ "$major" -eq "$min_major" ] && [ "$minor" -lt "$min_minor" ]; }; then
+    echo "-------------------------------------------------------------------------"
+    echo "-- ERROR: These scripts need the TIBCO Platform CLI (tibcop) $TIBCOP_MIN_VERSION or later."
+    if [ -z "$found" ]; then
+      echo "--        tibcop was not found on the PATH, or its version could not be read (tibcop --version)."
+    else
+      echo "--        Found tibcop $found ($(command -v tibcop))."
+    fi
+    echo "--        Download the TIBCO Platform CLI from: $TIBCOP_DOWNLOAD_URL"
+    echo "-------------------------------------------------------------------------"
+    exit 1
+  fi
+  export TIBCOP_VERSION_CHECKED="$found"
+}
+check_tibcop_version
+
 convertsecs() {
  # Guard against an unset/invalid timer (would otherwise print epoch seconds)
  if ! [[ "${1}" =~ ^[0-9]+$ ]]; then

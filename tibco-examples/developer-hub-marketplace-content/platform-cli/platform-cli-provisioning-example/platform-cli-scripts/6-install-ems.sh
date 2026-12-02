@@ -7,34 +7,28 @@ start_e2e=$(date +%s)
 version=v$(date +%s)
 # Data Plane NAME
 DP_NAME="${2:-Dataplane_$version}"
-# EMS server name (lowercase letters, digits and -), used for the Kubernetes resource names and the EMS_TCP_URL
+# EMS server name (lowercase letters, digits and -), used for the EMS capability instance name, the Kubernetes resource
+# names and the EMS_TCP_URL
 EMS_NAME="${3:-ems-$version}"
-# EMS server environment label shown on the capability card (e.g. dev, prod, qa), the instance is named <EMS_NAME>-<EMS_USE>
-# (the 1.22 Control Plane ignores it from the CLI, the instance is then named <EMS_NAME>)
-EMS_USE="${4:-dev}"
 # EMS server sizing: small, medium or large
-EMS_SIZING="${5:-small}"
+EMS_SIZING="${4:-small}"
 
 # Storage Resource Instance (and its Storage Class) for the EMS message data
-RESOURCE_INSTANCE_NAME_MSG_STORAGE="${6:-StorageResourceEMSMsg_$version}"
-RESOURCE_INSTANCE_MSG_STORAGE_CLASS="${7:-ebs-gp3}"
+RESOURCE_INSTANCE_NAME_MSG_STORAGE="${5:-StorageResourceEMSMsg_$version}"
+RESOURCE_INSTANCE_MSG_STORAGE_CLASS="${6:-ebs-gp3}"
 # Storage Resource Instance (and its Storage Class) for the EMS logs, defaults to the message data storage
-RESOURCE_INSTANCE_NAME_LOG_STORAGE="${8:-$RESOURCE_INSTANCE_NAME_MSG_STORAGE}"
-RESOURCE_INSTANCE_LOG_STORAGE_CLASS="${9:-$RESOURCE_INSTANCE_MSG_STORAGE_CLASS}"
-# EMS storage types: storageClass (a volume per EMS pod) or sharedStorageClass (one volume shared by the EMS pods,
-# needs a storage class that supports ReadWriteMany, e.g. efs-sc)
-EMS_MSG_STORAGE_TYPE="${10:-storageClass}"
-EMS_LOG_STORAGE_TYPE="${11:-storageClass}"
+RESOURCE_INSTANCE_NAME_LOG_STORAGE="${7:-$RESOURCE_INSTANCE_NAME_MSG_STORAGE}"
+RESOURCE_INSTANCE_LOG_STORAGE_CLASS="${8:-$RESOURCE_INSTANCE_MSG_STORAGE_CLASS}"
 
 # EMS needs activation before it is provisioned: a TIBCO Activation Service URL or a license file on the dataplane.
 # With an URL, an activation server resource instance with this name is created on the dataplane. Without an URL, a
 # global (subscription level) activation server with this name is linked to the dataplane, if it exists.
-ACTIVATION_SERVER_NAME="${12:-ActivationServer_$version}"
-ACTIVATION_SERVER_URL="${13:-}"
+ACTIVATION_SERVER_NAME="${9:-ActivationServer_$version}"
+ACTIVATION_SERVER_URL="${10:-}"
 # When the dataplane has no activation, the script waits for the user to set it up (e.g. upload a license file).
 # Set to true to skip all user interaction: then the script stops when the dataplane has no activation. This is also
 # the case when the script does not run in a terminal.
-NON_INTERACTIVE="${14:-false}"
+NON_INTERACTIVE="${11:-false}"
 [ -t 0 ] || NON_INTERACTIVE=true
 
 
@@ -46,14 +40,11 @@ echo "---- Settings: "
 echo "-------------------------------------------------------------------------"
 echo "----                      Dataplane Name: $DP_NAME"
 echo "----                     EMS Server Name: $EMS_NAME"
-echo "----              EMS Server Environment: $EMS_USE"
 echo "----                   EMS Server Sizing: $EMS_SIZING"
 echo "---- Resource Instance Name for Msg Data: $RESOURCE_INSTANCE_NAME_MSG_STORAGE"
 echo "----              Msg Data Storage Class: $RESOURCE_INSTANCE_MSG_STORAGE_CLASS"
-echo "----               Msg Data Storage Type: $EMS_MSG_STORAGE_TYPE"
 echo "----     Resource Instance Name for Logs: $RESOURCE_INSTANCE_NAME_LOG_STORAGE"
 echo "----                  Logs Storage Class: $RESOURCE_INSTANCE_LOG_STORAGE_CLASS"
-echo "----                   Logs Storage Type: $EMS_LOG_STORAGE_TYPE"
 echo "----              Activation Server Name: $ACTIVATION_SERVER_NAME"
 echo "----               Activation Server URL: ${ACTIVATION_SERVER_URL:-<not set>}"
 echo "----                     Non Interactive: $NON_INTERACTIVE"
@@ -64,12 +55,6 @@ if ! [[ "$EMS_NAME" =~ ^[a-z]([-a-z0-9]*[a-z0-9])?$ ]]; then
   echo "ERROR: The EMS server name '$EMS_NAME' must consist of lowercase letters, digits and '-', and start with a letter"
   exit 1
 fi
-for storage_type in "$EMS_MSG_STORAGE_TYPE" "$EMS_LOG_STORAGE_TYPE"; do
-  if [ "$storage_type" != "storageClass" ] && [ "$storage_type" != "sharedStorageClass" ]; then
-    echo "ERROR: The EMS storage type '$storage_type' must be storageClass or sharedStorageClass"
-    exit 1
-  fi
-done
 
 # List Dataplanes
 echo "Current dataplanes:"
@@ -222,14 +207,16 @@ tibcop tplatform:list-resource-instances --dataplane-name "$DP_NAME" --profile "
 
 
 # Step 3] Install EMS
-# Prints a field of the EMS capability instance, named <EMS_NAME>-<EMS_USE> or <EMS_NAME> (empty when there is none)
+# Prints a field of the EMS capability instance, preferably the one named <EMS_NAME> (or <EMS_NAME>-<label> when it
+# was provisioned with an older CLI or in the UI), empty when there is none
 get_ems_capability_field() {
-  tibcop tplatform:list-capability-instances --dataplane-id="$DATAPLANE_ID" --json --profile "$profile" 2>/dev/null | jq -r --arg NAME "$EMS_NAME" --arg USE "$EMS_USE" --arg FIELD "$1" '[.[]? | select(.capability == "EMS")] | ((map(select(.name == ($NAME + "-" + $USE) or .name == $NAME)) + .)[0][$FIELD]) // empty' 2>/dev/null || true
+  tibcop tplatform:list-capability-instances --dataplane-id="$DATAPLANE_ID" --json --profile "$profile" 2>/dev/null | jq -r --arg NAME "$EMS_NAME" --arg FIELD "$1" '[.[]? | select(.capability == "EMS")] | ((map(select(.name == $NAME or (.name | startswith($NAME + "-")))) + .)[0][$FIELD]) // empty' 2>/dev/null || true
 }
 
-echo tibcop tplatform:provision-capability --dataplane-name "$DP_NAME" --capability EMS --msg-data-resource-instance-id "$MSG_STORAGE_RESOURCE_ID" --log-data-resource-instance-id "$LOG_STORAGE_RESOURCE_ID" --ems-name "$EMS_NAME" --ems-use "$EMS_USE" --ems-sizing "$EMS_SIZING" --ems-msg-storage-name "$RESOURCE_INSTANCE_MSG_STORAGE_CLASS" --ems-msg-storage-type "$EMS_MSG_STORAGE_TYPE" --ems-log-storage-name "$RESOURCE_INSTANCE_LOG_STORAGE_CLASS" --ems-log-storage-type "$EMS_LOG_STORAGE_TYPE" --profile "$profile" --debug
+# The message data and the logs are stored on the storage classes of their storage resource instances
+echo tibcop tplatform:provision-capability --dataplane-name "$DP_NAME" --capability EMS --msg-data-resource-instance-id "$MSG_STORAGE_RESOURCE_ID" --log-data-resource-instance-id "$LOG_STORAGE_RESOURCE_ID" --ems-name "$EMS_NAME" --ems-sizing "$EMS_SIZING" --profile "$profile" --debug
 provision_log=$(mktemp)
-tibcop tplatform:provision-capability --dataplane-name "$DP_NAME" --capability EMS --msg-data-resource-instance-id "$MSG_STORAGE_RESOURCE_ID" --log-data-resource-instance-id "$LOG_STORAGE_RESOURCE_ID" --ems-name "$EMS_NAME" --ems-use "$EMS_USE" --ems-sizing "$EMS_SIZING" --ems-msg-storage-name "$RESOURCE_INSTANCE_MSG_STORAGE_CLASS" --ems-msg-storage-type "$EMS_MSG_STORAGE_TYPE" --ems-log-storage-name "$RESOURCE_INSTANCE_LOG_STORAGE_CLASS" --ems-log-storage-type "$EMS_LOG_STORAGE_TYPE" --profile "$profile" --debug 2>&1 | tee "$provision_log"
+tibcop tplatform:provision-capability --dataplane-name "$DP_NAME" --capability EMS --msg-data-resource-instance-id "$MSG_STORAGE_RESOURCE_ID" --log-data-resource-instance-id "$LOG_STORAGE_RESOURCE_ID" --ems-name "$EMS_NAME" --ems-sizing "$EMS_SIZING" --profile "$profile" --debug 2>&1 | tee "$provision_log"
 provision_rc=${PIPESTATUS[0]}
 if [ "$provision_rc" -ne 0 ]; then
   # The Control Plane waits for the installation on the dataplane, so its gateway can time out (504) while it still runs
