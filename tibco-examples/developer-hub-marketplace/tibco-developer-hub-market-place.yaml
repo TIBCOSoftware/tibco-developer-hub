@@ -40,6 +40,7 @@ spec:
     - ./mp-entry-flogo-ml-if-anomaly-detection-sample.yaml
     - ./mp-entry-ai-powered-visual-prompt-engine-flogo.yaml
     - ./mp-entry-flogo-extension-generators.yaml
+    - ./mp-entry-template-flogo-bw6-api-bridge.yaml
     - ./mp-entry-sample-ecommerce-platform.yaml
     - ./mp-entry-sample-manufacturing-integration-network.yaml
     - ./mp-entry-sample-banking-payments-hub.yaml
@@ -57,6 +58,7 @@ spec:
     - ./mp-entry-doc-gems-quickstart.yaml
     - ./mp-entry-doc-grv-quickstart.yaml
     - ./mp-entry-bw6-skill-library.yaml
+    - ./mp-entry-platform-skill-library.yaml
     - ./mp-entry-bw6-design-assistant-prompt-library.yaml
     - ./mp-entry-tessa-prompt-library.yaml
     - ./mp-entry-sample-flogo-custom-log-palette.yaml
