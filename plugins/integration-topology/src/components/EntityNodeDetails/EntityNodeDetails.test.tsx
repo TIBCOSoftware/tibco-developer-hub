@@ -109,6 +109,12 @@ jest.mock('@material-ui/core', () => ({
 jest.mock('@backstage/plugin-catalog-react', () => ({
   useEntityPresentation: jest.fn(),
   catalogApiRef: 'catalogApiRef',
+  entityRouteRef: 'entityRouteRef',
+}));
+
+jest.mock('@backstage/core-plugin-api', () => ({
+  ...jest.requireActual('@backstage/core-plugin-api'),
+  useRouteRef: jest.fn(),
 }));
 
 // Mock custom components
@@ -252,6 +258,7 @@ describe('EntityNodeDetails Component', () => {
     const {
       useEntityPresentation,
     } = require('@backstage/plugin-catalog-react');
+    const { useRouteRef } = require('@backstage/core-plugin-api');
     const { useFetchAllLinks } = require('../../hooks/useFetchAllLinks');
     const {
       getCustomEntityIcon,
@@ -261,6 +268,12 @@ describe('EntityNodeDetails Component', () => {
     useEntityPresentation.mockReturnValue({
       Icon: 'MockIcon',
     });
+
+    useRouteRef.mockImplementation(
+      () =>
+        ({ kind, namespace, name }: any) =>
+          `/catalog/${namespace}/${kind}/${name}`,
+    );
 
     useFetchAllLinks.mockReturnValue({
       infoLinks: {},
@@ -560,6 +573,103 @@ describe('EntityNodeDetails Component', () => {
         const externalLink = screen.getByText('External 1').closest('a');
         expect(externalLink).toHaveAttribute('target', '_blank');
         expect(externalLink).toHaveAttribute('href', 'https://external1.com');
+      });
+
+      test('shows the first three external links with a total count and a Show all toggle', () => {
+        const { useFetchAllLinks } = require('../../hooks/useFetchAllLinks');
+        useFetchAllLinks.mockReturnValue({
+          infoLinks: {},
+          externalLinks: [
+            { url: 'https://external1.com', title: 'External 1' },
+            { url: 'https://external2.com', title: 'External 2' },
+            { url: 'https://external3.com', title: 'External 3' },
+            { url: 'https://external4.com', title: 'External 4' },
+          ],
+          platformLinks: [],
+        });
+
+        renderWithProviders();
+
+        // Default view: first three links plus a total count in the title.
+        expect(screen.getByText('External Links (4)')).toBeInTheDocument();
+        expect(screen.getByText('External 1')).toBeInTheDocument();
+        expect(screen.getByText('External 3')).toBeInTheDocument();
+        expect(screen.queryByText('External 4')).not.toBeInTheDocument();
+
+        // Expanding reveals all links and drops the count.
+        fireEvent.click(screen.getByText('Show all'));
+        expect(screen.getByText('External 4')).toBeInTheDocument();
+        expect(
+          screen.queryByText('External Links (4)'),
+        ).not.toBeInTheDocument();
+        expect(screen.getByText('Show less')).toBeInTheDocument();
+
+        // Collapsing restores the capped view and the count.
+        fireEvent.click(screen.getByText('Show less'));
+        expect(screen.getByText('External Links (4)')).toBeInTheDocument();
+        expect(screen.queryByText('External 4')).not.toBeInTheDocument();
+        expect(screen.getByText('Show all')).toBeInTheDocument();
+      });
+
+      test('resets the external-links expansion when a different entity is selected', () => {
+        const { useFetchAllLinks } = require('../../hooks/useFetchAllLinks');
+        useFetchAllLinks.mockReturnValue({
+          infoLinks: {},
+          externalLinks: [
+            { url: 'https://external1.com', title: 'External 1' },
+            { url: 'https://external2.com', title: 'External 2' },
+            { url: 'https://external3.com', title: 'External 3' },
+            { url: 'https://external4.com', title: 'External 4' },
+          ],
+          platformLinks: [],
+        });
+
+        const firstEntity = createMockEntity({
+          metadata: {
+            ...createMockEntity().metadata,
+            name: 'entity-one',
+            uid: 'uid-one',
+          },
+        });
+        const secondEntity = createMockEntity({
+          metadata: {
+            ...createMockEntity().metadata,
+            name: 'entity-two',
+            uid: 'uid-two',
+          },
+        });
+
+        const { rerender } = renderWithProviders({
+          detailsEntity: firstEntity,
+        });
+
+        // Expand all links for the first entity.
+        fireEvent.click(screen.getByText('Show all'));
+        expect(screen.getByText('External 4')).toBeInTheDocument();
+
+        // Selecting a different entity should reset to the default capped view.
+        rerender(
+          <MemoryRouter>
+            <TestApiProvider
+              apis={[
+                [catalogApiRef, mockCatalogApi],
+                [configApiRef, mockConfig],
+              ]}
+            >
+              <TopologyContext.Provider
+                value={createTopologyContextValue({
+                  detailsEntity: secondEntity,
+                })}
+              >
+                <EntityNodeDetails />
+              </TopologyContext.Provider>
+            </TestApiProvider>
+          </MemoryRouter>,
+        );
+
+        expect(screen.getByText('External Links (4)')).toBeInTheDocument();
+        expect(screen.queryByText('External 4')).not.toBeInTheDocument();
+        expect(screen.getByText('Show all')).toBeInTheDocument();
       });
     });
 

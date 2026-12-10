@@ -1279,6 +1279,35 @@ describe('CustomEntityNode Component', () => {
         expect(externalLinkIcons).toHaveLength(2);
       });
 
+      test('caps external links at the first three in the graph node', () => {
+        useFetchAllLinksMock.mockReturnValue({
+          cpLink: '/cp/test-service',
+          infoLinks: { docs: '/docs/test-service' },
+          externalLinks: [
+            { title: 'External Link 1', url: 'https://external1.com' },
+            { title: 'External Link 2', url: 'https://external2.com' },
+            { title: 'External Link 3', url: 'https://external3.com' },
+            { title: 'External Link 4', url: 'https://external4.com' },
+            { title: 'External Link 5', url: 'https://external5.com' },
+          ],
+          platformLinks: [],
+          error: null,
+        });
+
+        renderComponent();
+
+        // Only the first three links should be rendered as icons/tooltips.
+        const externalLinkIcons = screen.getAllByTestId(
+          'custom-icon-pl-icon-externalLink',
+        );
+        expect(externalLinkIcons).toHaveLength(3);
+        expect(screen.getByText('External Link 1')).toBeInTheDocument();
+        expect(screen.getByText('External Link 2')).toBeInTheDocument();
+        expect(screen.getByText('External Link 3')).toBeInTheDocument();
+        expect(screen.queryByText('External Link 4')).not.toBeInTheDocument();
+        expect(screen.queryByText('External Link 5')).not.toBeInTheDocument();
+      });
+
       test('renders divider for external links section', () => {
         useFetchAllLinksMock.mockReturnValue({
           cpLink: '/cp/test-service',

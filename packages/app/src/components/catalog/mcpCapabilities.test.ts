@@ -3,7 +3,46 @@
  */
 
 import { Entity } from '@backstage/catalog-model';
-import { readDeclaredCapabilities } from './mcpCapabilities';
+import {
+  describeToolAnnotations,
+  readDeclaredCapabilities,
+} from './mcpCapabilities';
+
+describe('describeToolAnnotations', () => {
+  const labels = (a?: Parameters<typeof describeToolAnnotations>[0]) =>
+    describeToolAnnotations(a).map(b => b.label);
+
+  it('returns no badges when a tool has no annotations', () => {
+    expect(labels(undefined)).toEqual([]);
+  });
+
+  it('shows only Read-only for a read-only tool, ignoring write-only hints', () => {
+    expect(
+      labels({
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+      }),
+    ).toEqual(['Read-only']);
+  });
+
+  it('shows Write, Destructive and Idempotent for a mutating tool', () => {
+    expect(
+      labels({
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+      }),
+    ).toEqual(['Write', 'Destructive', 'Idempotent']);
+  });
+
+  it('adds Open-world when the tool reaches external systems', () => {
+    expect(labels({ readOnlyHint: true, openWorldHint: true })).toEqual([
+      'Read-only',
+      'Open-world',
+    ]);
+  });
+});
 
 const base: Entity = {
   apiVersion: 'backstage.io/v1alpha1',
@@ -105,6 +144,30 @@ describe('readDeclaredCapabilities', () => {
     expect(tools[0].outputSchema).toEqual({
       type: 'object',
       properties: { data: { type: 'array' } },
+    });
+  });
+
+  it('captures tool annotations and drops malformed fields', () => {
+    const entity = withDefinition({
+      tools: [
+        {
+          name: 'delete_entity',
+          annotations: {
+            title: 'Delete entity',
+            readOnlyHint: false,
+            destructiveHint: true,
+            idempotentHint: 'yes',
+          },
+        },
+      ],
+    });
+
+    const { tools } = readDeclaredCapabilities(entity);
+
+    expect(tools[0].annotations).toEqual({
+      title: 'Delete entity',
+      readOnlyHint: false,
+      destructiveHint: true,
     });
   });
 

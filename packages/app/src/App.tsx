@@ -15,7 +15,7 @@ import {
 import { TechDocsAddons } from '@backstage/plugin-techdocs-react';
 import { ReportIssue } from '@backstage/plugin-techdocs-module-addons-contrib';
 import { UserSettingsPage } from '@backstage/plugin-user-settings';
-import { apis, platformOIDCAuthApiRef } from './apis';
+import { apis } from './apis';
 import { entityPage } from './components/catalog/EntityPage';
 import { searchPage } from './components/search/SearchPage';
 import { Root } from './components/Root';
@@ -50,6 +50,7 @@ import { ProxiedSignInPage } from '@backstage/core-components';
 
 import { SignInPage } from '@backstage/core-components';
 
+import { ControlPlaneSignInPage } from './components/signin/SignInPage';
 import { tibcoThemeLight } from './themes/tibcoThemeLight';
 import { settingsPage } from './components/settings/settings';
 import { CatalogImportPage } from './components/catalog-import/CatalogImportPage';
@@ -127,18 +128,7 @@ const convertedOptionsModule = convertLegacyAppOptions({
         configApi.getStringArray('auth.enableAuthProviders'),
       );
       if (availableProviders.includes('tibco-control-plane')) {
-        return (
-          <SignInPage
-            {...props}
-            provider={{
-              id: 'tibco-control-plane',
-              title: 'TIBCO® Control Plane',
-              message: 'Sign in using TIBCO® Control Plane',
-              apiRef: platformOIDCAuthApiRef,
-            }}
-            auto
-          />
-        );
+        return <ControlPlaneSignInPage {...props} />;
       }
       if (availableProviders.includes('oauth2Proxy')) {
         return <ProxiedSignInPage {...props} provider="oauth2Proxy" />;
