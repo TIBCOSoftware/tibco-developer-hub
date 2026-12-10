@@ -182,13 +182,10 @@ export const useFetchAllLinks = (entity: Entity | null | undefined) => {
     }
 
     if (entity?.metadata?.links && Array.isArray(entity.metadata.links)) {
-      const links =
-        entity.metadata.links.length > 3
-          ? entity.metadata.links.slice(0, 3)
-          : entity.metadata.links;
-
+      // Return all external links; consumers decide how many to display
+      // (e.g. the graph node caps at 3, the detail card paginates).
       if (isMountedRef.current) {
-        setExternalLinks(links);
+        setExternalLinks(entity.metadata.links);
       }
     }
   }, [entity]);

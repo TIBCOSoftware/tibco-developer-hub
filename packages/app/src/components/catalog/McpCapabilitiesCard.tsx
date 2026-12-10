@@ -17,6 +17,7 @@ import {
 } from '@backstage/catalog-model/alpha';
 import { ReactNode, useState } from 'react';
 import Button from '@material-ui/core/Button';
+import Chip from '@material-ui/core/Chip';
 import Collapse from '@material-ui/core/Collapse';
 import Grid from '@material-ui/core/Grid';
 import IconButton from '@material-ui/core/IconButton';
@@ -35,9 +36,11 @@ import BuildOutlinedIcon from '@material-ui/icons/BuildOutlined';
 import DescriptionOutlinedIcon from '@material-ui/icons/DescriptionOutlined';
 import ForumOutlinedIcon from '@material-ui/icons/ForumOutlined';
 import {
+  describeToolAnnotations,
   McpCapabilityLists,
   McpPromptInfo,
   McpResourceInfo,
+  McpToolBadge,
   McpToolInfo,
   readDeclaredCapabilities,
 } from './mcpCapabilities';
@@ -108,7 +111,52 @@ const useCapabilityStyles = makeStyles(theme => ({
   livePanelSpacing: {
     marginTop: theme.spacing(2),
   },
+  badge: {
+    height: 20,
+    fontSize: 11,
+    fontWeight: 600,
+    marginRight: theme.spacing(0.5),
+    verticalAlign: 'middle',
+  },
+  badge_read: {
+    color: theme.palette.success.dark,
+    backgroundColor: fade(theme.palette.success.main, 0.12),
+  },
+  // `text.primary` (not warning.dark / text.secondary) keeps the 11px labels
+  // above WCAG AA 4.5:1 on these tinted backgrounds in TIBCO Light.
+  badge_write: {
+    color: theme.palette.text.primary,
+    backgroundColor: fade(theme.palette.warning.main, 0.15),
+  },
+  badge_destructive: {
+    color: theme.palette.error.dark,
+    backgroundColor: fade(theme.palette.error.main, 0.12),
+  },
+  badge_info: {
+    color: theme.palette.text.primary,
+    backgroundColor: theme.palette.action.selected,
+  },
 }));
+
+/** Access/behaviour badges (Read-only, Write, Destructive, …) for a tool. */
+const ToolBadges = ({ badges }: { badges: McpToolBadge[] }) => {
+  const classes = useCapabilityStyles();
+  if (badges.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      {badges.map(badge => (
+        <Chip
+          key={badge.label}
+          size="small"
+          label={badge.label}
+          className={`${classes.badge} ${classes[`badge_${badge.kind}`]}`}
+        />
+      ))}
+    </>
+  );
+};
 
 /**
  * A single tool rendered as a card: name + description, a compact INPUT
@@ -131,6 +179,7 @@ const ToolCard = ({ tool }: { tool: McpToolInfo }) => {
         <Typography component="span" className={classes.itemName}>
           {tool.name}
         </Typography>
+        <ToolBadges badges={describeToolAnnotations(tool.annotations)} />
         {tool.description && (
           <Typography component="span" variant="body2" color="textSecondary">
             {tool.description}

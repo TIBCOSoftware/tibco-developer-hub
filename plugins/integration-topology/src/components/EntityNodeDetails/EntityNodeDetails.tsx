@@ -6,9 +6,10 @@ import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Link as BackstageLink } from '@backstage/core-components';
 import { Entity, DEFAULT_NAMESPACE } from '@backstage/catalog-model';
-import { useApi, IconComponent } from '@backstage/core-plugin-api';
+import { useApi, useRouteRef, IconComponent } from '@backstage/core-plugin-api';
 import {
   catalogApiRef,
+  entityRouteRef,
   useEntityPresentation,
 } from '@backstage/plugin-catalog-react';
 import { JsonObject } from '@backstage/types';
@@ -38,7 +39,7 @@ import { CustomDeploymentIcon } from '../common/CustomDeploymentIcon';
 const useNodeDetailsStyles = makeStyles({
   tFloatContainer: {
     borderRadius: '8px',
-    width: '425px',
+    width: '516px',
     backgroundColor: '#FFFFFF',
     opacity: '0.9',
     boxShadow: '4px 4px 4px 0px #00000040',
@@ -174,15 +175,19 @@ const useNodeDetailsStyles = makeStyles({
   tSectionButton: {
     display: 'flex',
     alignItems: 'center',
+    gap: '4px',
     cursor: 'pointer',
     fontSize: '14px',
     fontWeight: 400,
     border: '1px solid #1774E5',
     borderRadius: '3px',
-    padding: '0px 8px',
+    padding: '3px 8px',
     color: '#1774e5',
     textDecoration: 'none',
+    lineHeight: '16px',
+    whiteSpace: 'nowrap',
     height: '24px',
+    boxSizing: 'border-box',
 
     '&:hover': {
       color: 'blue',
@@ -191,6 +196,20 @@ const useNodeDetailsStyles = makeStyles({
 
     '&:hover svg': {
       color: 'blue',
+      textDecoration: 'underline',
+    },
+  },
+  tShowAllLinks: {
+    marginTop: '8px',
+    padding: '0',
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    color: '#1774e5',
+    fontSize: '14px',
+    fontWeight: 600,
+
+    '&:hover': {
       textDecoration: 'underline',
     },
   },
@@ -221,9 +240,13 @@ export const EntityNodeDetails = () => {
   } = useContext(TopologyContext);
 
   const [expanded, setExpanded] = useState(true);
+  // Default view shows the first few external links with a count; toggling this
+  // reveals all of them (the "expand view" for external links).
+  const [showAllExternalLinks, setShowAllExternalLinks] = useState(false);
   const [ownerLink, setOwnerLink] = useState<string | null>(null);
 
   const catalogApi = useApi(catalogApiRef);
+  const catalogEntityRoute = useRouteRef(entityRouteRef);
 
   const entity = detailsEntity as Entity;
   const { infoLinks, externalLinks, platformLinks } = useFetchAllLinks(entity);
@@ -255,11 +278,15 @@ export const EntityNodeDetails = () => {
       catalogApi
         .getEntityByRef(entity.spec.owner as string)
         .then(owner => {
-          if (owner) {
+          if (owner?.kind && owner?.metadata?.name) {
             setOwnerLink(
-              `/catalog/${
-                owner?.metadata?.namespace
-              }/${owner?.kind?.toLowerCase()}/${owner?.metadata?.name}`,
+              catalogEntityRoute({
+                kind: owner.kind.toLocaleLowerCase('en-US'),
+                namespace:
+                  owner.metadata.namespace?.toLocaleLowerCase('en-US') ||
+                  DEFAULT_NAMESPACE,
+                name: owner.metadata.name,
+              }),
             );
           } else {
             setOwnerLink(null);
@@ -269,7 +296,19 @@ export const EntityNodeDetails = () => {
           setOwnerLink(null);
         });
     }
-  }, [entity, catalogApi]);
+  }, [entity, catalogApi, catalogEntityRoute]);
+
+  useEffect(() => {
+    // This component stays mounted while hover/select swaps the entity in
+    // context, so reset the external-links expansion to the default view
+    // whenever a different entity is selected.
+    setShowAllExternalLinks(false);
+  }, [
+    entity?.metadata?.uid,
+    entity?.kind,
+    entity?.metadata?.namespace,
+    entity?.metadata?.name,
+  ]);
 
   let displayName = (entity?.spec?.profile as JsonObject)
     ?.displayName as string;
@@ -280,6 +319,17 @@ export const EntityNodeDetails = () => {
   const entityRefPresentationSnapshot = useEntityPresentation(entity, {
     defaultNamespace: DEFAULT_NAMESPACE,
   });
+
+  const entityDetailsUrl =
+    entity?.kind && entity?.metadata?.name
+      ? catalogEntityRoute({
+          kind: entity.kind.toLocaleLowerCase('en-US'),
+          namespace:
+            entity.metadata.namespace?.toLocaleLowerCase('en-US') ||
+            DEFAULT_NAMESPACE,
+          name: entity.metadata.name,
+        })
+      : '';
 
   const customIcon = getCustomEntityIcon(entity);
 
@@ -304,6 +354,16 @@ export const EntityNodeDetails = () => {
   if (!expanded) {
     expandedDisplay = 'none';
   }
+
+  // External links: default view shows the first 3 with a total count in the
+  // title; the show-all toggle reveals all of them without the count.
+  const externalLinksLimit = 3;
+  const totalExternalLinks = externalLinks?.length || 0;
+  const hasMoreExternalLinks = totalExternalLinks > externalLinksLimit;
+  const visibleExternalLinks = showAllExternalLinks
+    ? externalLinks
+    : externalLinks?.slice(0, externalLinksLimit);
+  const showExternalLinksCount = !showAllExternalLinks && hasMoreExternalLinks;
 
   return (
     <div style={{ display: display }}>
@@ -457,10 +517,13 @@ export const EntityNodeDetails = () => {
               style={{ display: expandedDisplay }}
               className={classes.tSectionContainer}
             >
-              <p className={classes.tSectionLabel}>External Links</p>
+              <p className={classes.tSectionLabel}>
+                External Links
+                {showExternalLinksCount ? ` (${totalExternalLinks})` : ''}
+              </p>
               <div className={classes.tSectionContent} style={{ margin: '0' }}>
-                {externalLinks.length > 0 &&
-                  externalLinks.map((link, index) => (
+                {visibleExternalLinks &&
+                  visibleExternalLinks.map((link, index) => (
                     <Link
                       key={index}
                       className={classes.tSectionContentItem}
@@ -481,6 +544,15 @@ export const EntityNodeDetails = () => {
                     </Link>
                   ))}
               </div>
+              {hasMoreExternalLinks && (
+                <button
+                  type="button"
+                  className={classes.tShowAllLinks}
+                  onClick={() => setShowAllExternalLinks(!showAllExternalLinks)}
+                >
+                  {showAllExternalLinks ? 'Show less' : 'Show all'}
+                </button>
+              )}
             </div>
           )}
           {entity?.metadata?.tags && entity?.metadata?.tags?.length > 0 && (
@@ -531,9 +603,12 @@ export const EntityNodeDetails = () => {
               </div>
             </div>
           )}
-          {entity && infoLinks && Object.keys(infoLinks).length > 0 && (
+          {entity && (
             <div className={classes.tInfoLinkSection}>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap' }}>
+                <Link className={classes.tSectionButton} to={entityDetailsUrl}>
+                  Entity Details
+                </Link>
                 {infoLinks?.apis && (
                   <Link
                     style={{ display: `${infoLinks.apis ? 'flex' : 'none'}` }}
@@ -541,11 +616,14 @@ export const EntityNodeDetails = () => {
                     to={infoLinks.apis || ''}
                   >
                     {' '}
-                    <div style={{ marginTop: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
                       <CustomIcon
                         iconStyle="detailsLinkIcon"
                         id="pl-icon-apis"
                         iconName="apis"
+                        width={16}
+                        height={16}
+                        viewBox="-0.05 0.16 9.2 9.2"
                         x={0}
                         y={0}
                       />
@@ -558,13 +636,14 @@ export const EntityNodeDetails = () => {
                     className={classes.tSectionButton}
                     to={infoLinks.docs || ''}
                   >
-                    <div style={{ marginTop: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
                       <CustomIcon
                         iconStyle="detailsLinkIcon"
                         id="pl-icon-docs"
                         iconName="docs"
                         width={16}
                         height={16}
+                        viewBox="1.17 0.73 9.2 9.2"
                         x={0}
                         y={0}
                       />

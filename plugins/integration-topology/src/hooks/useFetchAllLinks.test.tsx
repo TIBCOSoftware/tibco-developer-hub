@@ -275,11 +275,11 @@ describe('useFetchAllLinks', () => {
       });
     });
 
-    it('should limit external links to first 3 when more than 3 exist', async () => {
+    it('should return all external links when more than 3 exist', async () => {
       const { result } = renderHookWithProvider(mockEntityWithExternalLinks);
 
       await waitFor(() => {
-        expect(result.current.externalLinks).toHaveLength(3);
+        expect(result.current.externalLinks).toHaveLength(5);
         expect(result.current.externalLinks).toEqual([
           {
             url: 'https://example.com/docs',
@@ -295,6 +295,16 @@ describe('useFetchAllLinks', () => {
             url: 'https://example.com/monitoring',
             title: 'Monitoring',
             icon: 'monitoring',
+          },
+          {
+            url: 'https://example.com/extra1',
+            title: 'Extra Link 1',
+            icon: 'link',
+          },
+          {
+            url: 'https://example.com/extra2',
+            title: 'Extra Link 2',
+            icon: 'link',
           },
         ]);
       });
@@ -805,7 +815,7 @@ describe('useFetchAllLinks', () => {
       );
 
       await waitFor(() => {
-        expect(result.current.externalLinks).toHaveLength(3);
+        expect(result.current.externalLinks).toHaveLength(5);
       });
 
       // Switch to entity without links

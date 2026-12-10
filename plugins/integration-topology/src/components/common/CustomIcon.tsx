@@ -35,6 +35,9 @@ declare type CustomIconProps = {
   x?: number;
   y?: number;
   to?: string;
+  // Optional viewBox override to crop/center a glyph without changing its
+  // shared source asset. Defaults to `0 0 width height`.
+  viewBox?: string;
   onClick?: () => void;
 };
 
@@ -136,9 +139,12 @@ export const CustomIcon = (props: CustomIconProps) => {
     <svg
       id={`${id}-image`}
       data-testid={`icon-${props.iconName}`}
-      viewBox={`0 0 ${props?.width === undefined ? 24 : props.width} ${
-        props?.height === undefined ? 24 : props.height
-      }`}
+      viewBox={
+        props?.viewBox ??
+        `0 0 ${props?.width === undefined ? 24 : props.width} ${
+          props?.height === undefined ? 24 : props.height
+        }`
+      }
       width={props?.width === undefined ? 24 : props.width}
       height={props?.height === undefined ? 24 : props.height}
       x={props?.x || 0}

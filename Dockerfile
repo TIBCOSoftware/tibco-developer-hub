@@ -1,5 +1,31 @@
+# Node.js is copied from a Node image instead of Alpine's `nodejs` APK.
+# Alpine only keeps the latest package revision (e.g. 24.22.3-r0 -> -r1) in its
+# index, so an exact `apk add nodejs=<ver>-rN` pin breaks whenever Alpine rebuilds
+# the package. A Node image tag is fixed, so the Node version only changes when
+# this line changes — independent of the dx-alpine base.
+# The binary is self-contained (bundles OpenSSL/ICU/libuv) and only needs
+# libstdc++/libgcc from the OS. Custom CAs still work via NODE_EXTRA_CA_CERTS
+# (set by the Helm chart).
+# Default: the official Docker Hub node:<ver>-alpine image, pinned by the digest
+# of its multi-arch index (linux/amd64 + linux/arm64) so the tag cannot drift.
+# Builds with access to an internal registry mirror can override it, e.g.
+#   docker build --build-arg NODE_IMAGE=<mirror>/node:24.22.3-alpine3.24 .
+# Any replacement must provide /usr/local/bin/node, /usr/local/include/node and
+# /opt/yarn-v* (the layout of the official image).
+ARG NODE_IMAGE=node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+
+# Node toolchain for the build stages (runs on the build platform): node binary,
+# headers (so node-gyp never downloads them) and the yarn v1 launcher, which
+# hands off to the repo's pinned .yarn/releases/yarn-*.cjs via yarnPath.
+FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS node-toolchain
+RUN mv /opt/yarn-v* /opt/yarn
+
+# Node runtime for the final image (target platform): only the node binary is
+# copied — no npm/corepack/yarn in the runtime image.
+FROM ${NODE_IMAGE} AS node-runtime
+
 # Stage 1 - Create yarn install skeleton layer
-FROM alpine:3.24.3 AS packages
+FROM alpine:3.24.4 AS packages
 
 WORKDIR /app
 COPY package.json yarn.lock ./
@@ -15,18 +41,21 @@ COPY plugins plugins
 RUN find packages \! -name "package.json" -mindepth 2 -maxdepth 2 -exec rm -rf {} \+
 
 # Stage 2 - Build layer
-FROM alpine:3.24.3 as build
+FROM alpine:3.24.4 AS build
 
 RUN addgroup -g 65532 -S nonroot && adduser -u 65532 -S -G nonroot nonroot
 
-ENV NODE_VERSION="24.22.1-r1"
-
 # git is required by yarn test:all below: the simple-git v4 runtime smoke test
 # (scaffolder-backend-module-tibco-git-repositories) shells out to a real git.
-RUN --mount=type=cache,target=/var/cache/apk,sharing=locked,uid=65532,gid=65532 \
-    apk update && \
-    apk add --no-cache nodejs=$NODE_VERSION yarn git \
+RUN apk add --no-cache libstdc++ libgcc git \
     cairo-dev pango-dev jpeg-dev giflib-dev librsvg-dev build-base
+
+COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-toolchain /usr/local/include/node /usr/local/include/node
+COPY --from=node-toolchain /opt/yarn /opt/yarn
+RUN ln -s /opt/yarn/bin/yarn /usr/local/bin/yarn && node --version && yarn --version
+# node-gyp: use the bundled headers instead of downloading them
+ENV npm_config_nodedir=/usr/local
 
 WORKDIR /app
 RUN chown -R nonroot:nonroot /app
@@ -36,9 +65,6 @@ RUN mkdir -p /home/nonroot/.yarn/berry && chown -R 65532:65532 /home/nonroot/.ya
 USER nonroot
 
 COPY --from=packages --chown=65532:65532  /app .
-COPY --from=packages --chown=65532:65532  /app/.yarn ./.yarn
-COPY --from=packages --chown=65532:65532  /app/.yarnrc.yml ./
-COPY --from=packages --chown=65532:65532  /app/backstage.json ./
 
 RUN --mount=type=cache,target=/home/nonroot/.yarn/berry/cache,sharing=locked,uid=65532,gid=65532 \
     yarn install --immutable
@@ -54,18 +80,29 @@ RUN mkdir packages/backend/dist/skeleton packages/backend/dist/bundle \
     && tar xzf packages/backend/dist/skeleton.tar.gz -C packages/backend/dist/skeleton \
     && tar xzf packages/backend/dist/bundle.tar.gz -C packages/backend/dist/bundle
 
+# Test-report export stage (not part of the runtime image). build-github.sh
+# exports it with `--target test-reports --output type=local` so SonarQube can
+# read the jest results + coverage produced by `yarn test:all` above. Fully
+# cached after the main build, so the extra export costs seconds.
+FROM scratch AS test-reports
+COPY --from=build /app/test-report.xml /test-report.xml
+COPY --from=build /app/coverage/ /coverage/
+
 # Stage 3 - Node builder layer
-FROM alpine:3.24.3 as node-builder
+FROM alpine:3.24.4 AS node-builder
 
 RUN addgroup -g 65532 -S nonroot && adduser -u 65532 -S -G nonroot nonroot
 
-ENV NODE_VERSION="24.22.1-r1"
 ENV NODE_ENV=production
 
-RUN --mount=type=cache,target=/var/cache/apk,sharing=locked,uid=65532,gid=65532 \
-    apk update && \
-    apk add --no-cache nodejs=$NODE_VERSION yarn \
+RUN apk add --no-cache libstdc++ libgcc \
     cairo-dev pango-dev jpeg-dev giflib-dev librsvg-dev build-base
+
+COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-toolchain /usr/local/include/node /usr/local/include/node
+COPY --from=node-toolchain /opt/yarn /opt/yarn
+RUN ln -s /opt/yarn/bin/yarn /usr/local/bin/yarn && node --version && yarn --version
+ENV npm_config_nodedir=/usr/local
 
 WORKDIR /app
 RUN chown -R nonroot:nonroot /app
@@ -84,23 +121,23 @@ RUN --mount=type=cache,target=/home/nonroot/.yarn/berry/cache,sharing=locked,uid
     yarn workspaces focus --all --production && yarn cache clean --all
 
 # Stage 4 - Final layer
-FROM alpine:3.24.3
+FROM alpine:3.24.4
 
 RUN addgroup -g 65532 -S nonroot && adduser -u 65532 -S -G nonroot nonroot
 
 ENV PYTHON_VERSION="~3.14"
-ENV NODE_VERSION="24.22.1-r1"
 ENV NODE_ENV=production
 ENV PYTHON=/usr/bin/python3
 
 RUN apk upgrade --no-cache
 
-RUN --mount=type=cache,target=/var/cache/apk,sharing=locked,uid=65532,gid=65532 \
-    apk update && \
-    apk --no-cache add git \
-    nodejs=$NODE_VERSION \
+RUN apk --no-cache add git \
+    libstdc++ libgcc \
     python3=$PYTHON_VERSION py3-pip \
     tini
+
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+RUN node --version
 
 ENV VIRTUAL_ENV=/opt/venv
 RUN python3 -m venv $VIRTUAL_ENV
@@ -151,11 +188,9 @@ RUN chown -R 65532:65532 /tmp
 USER 65532:65532
 
 COPY --from=build --chown=65532:65532 /app/packages/backend/dist/bundle/ ./
-COPY --from=build --chown=65532:65532 /app/coverage/ ./coverage
-COPY --from=build --chown=65532:65532 /app/test-report.xml ./
 COPY --from=node-builder --chown=65532:65532 /app/node_modules ./node_modules
 
-# This disables node snapshot for Node 20 to work with the Scaffolder
+# Required by the Scaffolder (isolated-vm) on Node 20+
 ENV NODE_OPTIONS="--no-node-snapshot"
 ENV GIT_PYTHON_REFRESH="quiet"
 
