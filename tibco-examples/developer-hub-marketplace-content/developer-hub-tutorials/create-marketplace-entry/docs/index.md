@@ -80,9 +80,10 @@ with their own version (`app.developerHubVersion`):
 
 - On an older Developer Hub the entry is not listed on the Marketplace, and its category and tags
   are not offered as filters.
-- Opening the entry by a direct link shows "Requires TIBCO Developer Hub 1.24.0 or later" and the
-  **Get** button is disabled. Running it from a link to the template is blocked the same way.
-- On a compatible Developer Hub the entry shows the requirement on its card and detail page.
+- Opening the entry by a direct link to its template (for example
+  `/tibco/hub/marketplace/templates/default/<entry-name>`) shows "Requires TIBCO Developer Hub
+  1.24.0 or later" instead of the form, so it cannot be run there.
+- On a compatible Developer Hub the entry shows the requirement on its card and in its details.
 - When a Developer Hub does not report its version (for example a custom build), every entry is
   shown.
 
