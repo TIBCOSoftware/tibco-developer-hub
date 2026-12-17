@@ -63,6 +63,52 @@ Here you can set links and a custom image URL.
 
 **Note:** Currently the popularity field and isMultiInstall are not used yet.
 
+## Minimum Developer Hub version
+
+Every Developer Hub installation reads the same marketplace entries, whatever its version. If your
+entry uses a scaffolder action, plugin or page that only newer Developer Hub releases have, declare
+the oldest version it works on with **minDevHubVersion**:
+
+```yaml
+  tibco.developer.hub/marketplace:
+    isNew: false
+    minDevHubVersion: 1.24.0 # omit it if the entry works on every version
+```
+
+Use a version number such as `1.24.0` (`1.24` also works). Developer Hub 1.24.0 and later compare it
+with their own version (`app.developerHubVersion`):
+
+- On an older Developer Hub the entry is not listed on the Marketplace, and its category and tags
+  are not offered as filters.
+- Opening the entry by a direct link shows "Requires TIBCO Developer Hub 1.24.0 or later" and the
+  **Get** button is disabled. Running it from a link to the template is blocked the same way.
+- On a compatible Developer Hub the entry shows the requirement on its card and detail page.
+- When a Developer Hub does not report its version (for example a custom build), every entry is
+  shown.
+
+### Entries that need Developer Hub 1.24.0 or later
+
+Developer Hub 1.23.0 and earlier do not read **minDevHubVersion**, and they will list your entry
+even if it cannot run there. If your entry needs 1.24.0 or later, also:
+
+1. add the tag **devhub-internal**, which those releases hide, and
+2. start the description with "Requires TIBCO Developer Hub 1.24.0 or later."
+
+```yaml
+metadata:
+  description: Requires TIBCO Developer Hub 1.24.0 or later. Builds and deploys ...
+  tibco.developer.hub/marketplace:
+    minDevHubVersion: 1.24.0
+  tags:
+    - devhub-marketplace
+    - devhub-internal
+```
+
+Developer Hub 1.24.0 and later list a **devhub-internal** entry when it also sets
+**minDevHubVersion** and the version fits, and do not show the **devhub-internal** tag on the card.
+Do not add **devhub-internal** to an entry whose minimum version is 1.23.0 or older: the field alone
+is enough, and the tag would hide the entry on releases where it works.
+
 # Create New Marketplace Entry Template
 
 [Open Template to Create Marketplace Entry](/tibco/hub/create/templates/default/marketplace-entry-template).
