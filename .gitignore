@@ -98,3 +98,6 @@ GEMINI.md
 .codex/
 .gemini/
 .github/skills
+
+# SonarQube report export from build-github.sh
+/test-reports/

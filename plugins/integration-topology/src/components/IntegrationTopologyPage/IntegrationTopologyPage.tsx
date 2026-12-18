@@ -382,7 +382,7 @@ export const TopologyPage = (
       setTimeout(() => {
         if (paperRef.current) {
           const paperRect = paperRef.current.getBoundingClientRect();
-          const draggableRectWidth = 425;
+          const draggableRectWidth = 516;
           const x = Math.max(paperRect.width - draggableRectWidth - 20, 10);
           setDetailsDefaultPos({ x, y: 20 });
         }
@@ -397,7 +397,7 @@ export const TopologyPage = (
     const calculatePosition = () => {
       if (paperRef.current) {
         const paperRect = paperRef.current.getBoundingClientRect();
-        const draggableRectWidth = 425;
+        const draggableRectWidth = 516;
 
         // Calculate position to place draggable in top-right corner with padding
         const x = Math.max(paperRect.width - draggableRectWidth - 20, 10);
@@ -469,7 +469,7 @@ export const TopologyPage = (
       setTimeout(() => {
         if (paperRef.current) {
           const paperRect = paperRef.current.getBoundingClientRect();
-          const draggableRectWidth = 425;
+          const draggableRectWidth = 516;
           // Calculate position to place draggable in top-right corner with padding
           const x = Math.max(paperRect.width - draggableRectWidth - 20, 10);
           const y = 20;

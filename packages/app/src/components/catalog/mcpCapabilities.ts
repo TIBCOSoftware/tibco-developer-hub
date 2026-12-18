@@ -5,12 +5,22 @@
 import { Entity } from '@backstage/catalog-model';
 import { parse as parseYaml } from 'yaml';
 
+/** MCP tool behavioural hints (read-only / destructive / idempotent / open-world). */
+export interface McpToolAnnotations {
+  title?: string;
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+}
+
 /** Normalized MCP tool. Shared by declared (YAML) and live (introspection) data. */
 export interface McpToolInfo {
   name: string;
   description?: string;
   inputSchema?: unknown;
   outputSchema?: unknown;
+  annotations?: McpToolAnnotations;
 }
 
 /** Normalized MCP resource. */
@@ -45,6 +55,62 @@ const asRecordArray = (value: unknown): Record<string, unknown>[] =>
 
 const asOptionalString = (value: unknown): string | undefined =>
   typeof value === 'string' ? value : undefined;
+
+const asOptionalBoolean = (value: unknown): boolean | undefined =>
+  typeof value === 'boolean' ? value : undefined;
+
+/** Reads the known MCP tool annotation fields, ignoring anything malformed. */
+function readAnnotations(value: unknown): McpToolAnnotations | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+  const a = value as Record<string, unknown>;
+  return {
+    title: asOptionalString(a.title),
+    readOnlyHint: asOptionalBoolean(a.readOnlyHint),
+    destructiveHint: asOptionalBoolean(a.destructiveHint),
+    idempotentHint: asOptionalBoolean(a.idempotentHint),
+    openWorldHint: asOptionalBoolean(a.openWorldHint),
+  };
+}
+
+/** A display badge derived from a tool's annotations. */
+export interface McpToolBadge {
+  label: string;
+  kind: 'read' | 'write' | 'destructive' | 'info';
+}
+
+/**
+ * Turns a tool's annotations into display badges. Per the MCP spec,
+ * `destructiveHint` and `idempotentHint` are only meaningful when the tool is
+ * not read-only, so a read-only tool gets a single "Read-only" badge.
+ * A tool with no annotations yields no badges (access is unknown).
+ */
+export function describeToolAnnotations(
+  annotations?: McpToolAnnotations,
+): McpToolBadge[] {
+  if (!annotations) {
+    return [];
+  }
+  const badges: McpToolBadge[] = [];
+  if (annotations.readOnlyHint === true) {
+    badges.push({ label: 'Read-only', kind: 'read' });
+  } else {
+    if (annotations.readOnlyHint === false) {
+      badges.push({ label: 'Write', kind: 'write' });
+    }
+    if (annotations.destructiveHint === true) {
+      badges.push({ label: 'Destructive', kind: 'destructive' });
+    }
+    if (annotations.idempotentHint === true) {
+      badges.push({ label: 'Idempotent', kind: 'info' });
+    }
+  }
+  if (annotations.openWorldHint === true) {
+    badges.push({ label: 'Open-world', kind: 'info' });
+  }
+  return badges;
+}
 
 /** The shape of a resolved MCP capability definition. */
 interface McpDefinition {
@@ -123,6 +189,7 @@ export function readDeclaredCapabilities(entity: Entity): McpCapabilityLists {
       description: asOptionalString(t.description),
       inputSchema: t.inputSchema,
       outputSchema: t.outputSchema,
+      annotations: readAnnotations(t.annotations),
     }))
     .filter(t => t.name);
 

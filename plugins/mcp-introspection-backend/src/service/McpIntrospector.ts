@@ -16,12 +16,26 @@ export interface McpRemote {
   url: string;
 }
 
+/**
+ * MCP tool annotations — behavioural hints a server advertises per tool
+ * (e.g. Backstage's `mcp-actions` derives these from each action's
+ * `attributes`). All fields are optional hints, not guarantees.
+ */
+export interface McpToolAnnotations {
+  title?: string;
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+}
+
 /** Normalized, JSON-serializable MCP tool. */
 export interface McpToolInfo {
   name: string;
   description?: string;
   inputSchema?: unknown;
   outputSchema?: unknown;
+  annotations?: McpToolAnnotations;
 }
 
 /** Normalized, JSON-serializable MCP resource. */
@@ -213,6 +227,8 @@ export async function introspectRemote(
             // `outputSchema` is part of the MCP spec but absent on older
             // servers; forward it when present so the UI can render OUTPUT.
             outputSchema: (t as { outputSchema?: unknown }).outputSchema,
+            // Read/write/destructive hints, so the UI can badge each tool.
+            annotations: t.annotations as McpToolAnnotations | undefined,
           });
         }
       } catch (err) {

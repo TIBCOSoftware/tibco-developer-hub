@@ -143,6 +143,41 @@ describe('McpCapabilitiesCard', () => {
     expect(rendered.getByText('demo-server')).toBeInTheDocument();
   });
 
+  it('badges live tools with their read/write annotations', async () => {
+    mockUseMcpCapabilities.mockReturnValue({
+      ...idleHook,
+      data: {
+        entityRef: 'api:default/example-mcp-server',
+        remote: { type: 'streamable-http', url: 'https://mcp.example.com/mcp' },
+        tools: [
+          {
+            name: 'get-catalog-entity',
+            annotations: { readOnlyHint: true, openWorldHint: false },
+          },
+          {
+            name: 'unregister-entity',
+            annotations: { readOnlyHint: false, destructiveHint: true },
+          },
+        ],
+        resources: [],
+        prompts: [],
+        errors: [],
+      },
+    });
+
+    const rendered = await renderInTestApp(
+      <EntityProvider entity={mcpEntity}>
+        <McpCapabilitiesCard />
+      </EntityProvider>,
+    );
+
+    fireEvent.click(rendered.getByText('Fetch live'));
+
+    expect(rendered.getByText('Read-only')).toBeInTheDocument();
+    expect(rendered.getByText('Write')).toBeInTheDocument();
+    expect(rendered.getByText('Destructive')).toBeInTheDocument();
+  });
+
   it('sends custom auth headers entered in the live controls', async () => {
     const refresh = jest.fn();
     mockUseMcpCapabilities.mockReturnValue({

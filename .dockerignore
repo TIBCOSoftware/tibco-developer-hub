@@ -1,3 +1,4 @@
+# paths should be relative to the context root (the project root)
 .git
 .github
 .vscode
@@ -13,4 +14,15 @@ packages/*/node_modules
 plugins/*/dist
 plugins/*/node_modules
 *.local.yaml
+# SonarQube report export from build-github.sh (keeps BuildKit COPY . . cache valid)
+test-reports
+# SonarQube scanner work dir — written into the repo between the build-only and
+# push builds; without this the push build misses cache at COPY . . and reruns tests
+.scannerwork
+# Mend SCA (Unified Agent, run with -d . from the repo root) writes its config
+# and whitesource/ report dir here between the build-only and push builds;
+# without these the push build misses cache at COPY . . and reruns tests
+wss-unified-agent.config
+whitesource
+.mend
 

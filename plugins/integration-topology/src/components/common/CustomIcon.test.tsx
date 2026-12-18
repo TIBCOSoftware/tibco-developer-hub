@@ -60,6 +60,22 @@ describe('CustomIcon Functionality Tests', () => {
       expect(svg).toHaveAttribute('viewBox', '0 0 32 32');
     });
 
+    it('should use the viewBox override when provided instead of deriving it from dimensions', () => {
+      render(
+        <CustomIcon
+          iconName="details"
+          width={16}
+          height={16}
+          viewBox="-0.05 0.16 9.2 9.2"
+        />,
+      );
+      const svg = screen.getByTestId('icon-details');
+      expect(svg).toHaveAttribute('viewBox', '-0.05 0.16 9.2 9.2');
+      // Dimensions are unaffected by the viewBox override.
+      expect(svg).toHaveAttribute('width', '16');
+      expect(svg).toHaveAttribute('height', '16');
+    });
+
     it('should render with custom position', () => {
       render(<CustomIcon iconName="details" x={10} y={20} />);
       const svg = screen.getByTestId('icon-details');

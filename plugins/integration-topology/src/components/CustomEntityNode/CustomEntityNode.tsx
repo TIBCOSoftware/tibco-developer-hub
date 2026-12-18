@@ -232,7 +232,13 @@ export const CustomEntityNode = ({
     defaultNamespace: DEFAULT_NAMESPACE,
   });
 
-  const { infoLinks, externalLinks, platformLinks } = useFetchAllLinks(entity);
+  const {
+    infoLinks,
+    externalLinks: allExternalLinks,
+    platformLinks,
+  } = useFetchAllLinks(entity);
+  // The graph node only has room for the first few external links.
+  const externalLinks = allExternalLinks?.slice(0, 3) ?? [];
 
   useLayoutEffect(() => {
     // set the width to the length of the ID
@@ -258,6 +264,8 @@ export const CustomEntityNode = ({
   const cardTextSectionWidth = 286;
   const linksYOffset = cardHeight - padding - iconSize;
   const entityCardWidth = 350;
+  const hasDeployments =
+    entity?.kind === 'Component' && !!platformLinks && platformLinks.length > 0;
 
   const displayTitle = entityRefPresentationSnapshot.primaryTitle ?? id;
   const subTitle = entity?.metadata?.description || '';
@@ -560,11 +568,13 @@ export const CustomEntityNode = ({
           <text
             className={classes.tLinkText}
             x={
-              entityCardWidth -
-              padding -
-              (Object.keys(infoLinks).length || 1) * (2 * iconSize) -
-              externalLinks.length * (2 * padding) -
-              6 // 2 * iconPadding
+              hasDeployments
+                ? entityCardWidth -
+                  padding -
+                  (Object.keys(infoLinks).length || 1) * (2 * iconSize) -
+                  externalLinks.length * (2 * padding) -
+                  6 // 2 * iconPadding
+                : cardIconSectionWidth + 8 // left-align when no deployments
             }
             y={linksYOffset - 4}
           >
@@ -578,13 +588,16 @@ export const CustomEntityNode = ({
             const infoLinksCount = Object.keys(infoLinks).length || 1;
             const infoLinksOffset = infoLinksCount * (2 * iconSize);
 
-            // Calculate position from right edge, accounting for info links
-            const linkXPosition =
-              entityCardWidth -
-              padding -
-              infoLinksOffset -
-              (index + 1) * iconSpacing -
-              index * iconPadding;
+            // Calculate position from right edge, accounting for info links.
+            // When there are no deployments, left-align into the empty
+            // deployment slot instead (icons flow left-to-right).
+            const linkXPosition = hasDeployments
+              ? entityCardWidth -
+                padding -
+                infoLinksOffset -
+                (index + 1) * iconSpacing -
+                index * iconPadding
+              : cardIconSectionWidth + 8 + index * (iconSize + padding);
 
             // Divider position is calculated once for all external links
             const dividerXPosition =
@@ -626,7 +639,7 @@ export const CustomEntityNode = ({
                     xPos={linkXPosition - 4 * padding}
                   />
                 </g>
-                {index === 0 && (
+                {index === 0 && hasDeployments && (
                   <g className={classes.tDividerWrapper}>
                     <rect
                       className={classes.tDivider}
