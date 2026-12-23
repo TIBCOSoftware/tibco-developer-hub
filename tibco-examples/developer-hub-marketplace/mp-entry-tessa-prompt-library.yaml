@@ -22,7 +22,7 @@ metadata:
       - text: TIBCO Developer Hub
         url: https://github.com/TIBCOSoftware/tibco-developer-hub
         icon: github
-      - text: TIBCO Platform
+      - text: TIBCO Control Plane
         url: https://www.tibco.com/platform
         icon: star
   tags:

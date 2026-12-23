@@ -7,7 +7,7 @@ metadata:
     Kiro, and more) to design, build, test, and deploy TIBCO Flogo integration
     applications. Nine skills give your coding agent step-by-step recipes and
     CLI references for the Flogo Design Assistant, the Flogo App Build CLI, and
-    the TIBCO Platform CLI — mappings, unit tests, Excel-driven flows,
+    the TIBCO Control Plane CLI — mappings, unit tests, Excel-driven flows,
     REST-to-database APIs, and deployment. Includes the Agentic AI Use Case
     Builder: describe a use case in plain English and the agent designs, builds,
     and tests a governed Flogo agentic app (MCP Server + A2A reasoning agents +
@@ -71,7 +71,7 @@ spec:
 
             **ID:** mp-entry-flogo-skill-library-coding-agents
 
-            **Description:** Skills for AI coding agents (Claude Code, GitHub Copilot, AWS Kiro, and more) to design, build, test, and deploy TIBCO Flogo integration applications. Nine skills give your coding agent step-by-step recipes and CLI references for the Flogo Design Assistant, the Flogo App Build CLI, and the TIBCO Platform CLI — mappings, unit tests, Excel-driven flows, REST-to-database APIs, and deployment. Includes the Agentic AI Use Case Builder: describe a use case in plain English and the agent designs, builds, and tests a governed Flogo agentic app (MCP Server + A2A reasoning agents + WebSocket AI orchestrator, backed by PostgreSQL) with scoped reads, two-step guarded writes, and a human-in-the-loop reviewer — the same pattern behind 14 ready-to-run industry use cases across 10 verticals. Install the documentation, then run the included template to scaffold a new project pre-seeded with the skills. 
+            **Description:** Skills for AI coding agents (Claude Code, GitHub Copilot, AWS Kiro, and more) to design, build, test, and deploy TIBCO Flogo integration applications. Nine skills give your coding agent step-by-step recipes and CLI references for the Flogo Design Assistant, the Flogo App Build CLI, and the TIBCO Control Plane CLI — mappings, unit tests, Excel-driven flows, REST-to-database APIs, and deployment. Includes the Agentic AI Use Case Builder: describe a use case in plain English and the agent designs, builds, and tests a governed Flogo agentic app (MCP Server + A2A reasoning agents + WebSocket AI orchestrator, backed by PostgreSQL) with scoped reads, two-step guarded writes, and a human-in-the-loop reviewer — the same pattern behind 14 ready-to-run industry use cases across 10 verticals. Install the documentation, then run the included template to scaffold a new project pre-seeded with the skills. 
 
             Each item made available to you in the TIBCO® Developer Hub Marketplace is subject to its own individual license. You are responsible for reviewing the specific license terms that apply to each item that you access or use. Cloud Software Group, Inc. and its affiliates: (1) do not make any representation, promises, or guarantees about these items; and (2) are making these items available to you "AS IS," without any warranties or indemnities.
             This item is subject to the following [license](https://github.com/TIBCOSoftware/flogo-enterprise-hub//blob/master/LICENSE).

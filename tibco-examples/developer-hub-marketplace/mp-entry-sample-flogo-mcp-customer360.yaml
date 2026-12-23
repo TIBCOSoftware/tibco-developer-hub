@@ -24,7 +24,7 @@ metadata:
         url: https://github.com/TIBCOSoftware/flogo-enterprise-hub/tree/master/samples/Model_Context_Protocol(MCP)/Customer360
   tags:
     - devhub-marketplace
-    - tibco-platform
+    - tibco-control-plane
     - developer-preview
     - artificial-intelligence
     - mcp

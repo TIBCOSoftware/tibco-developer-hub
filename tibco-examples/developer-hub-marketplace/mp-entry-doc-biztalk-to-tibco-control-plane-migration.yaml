@@ -1,12 +1,12 @@
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
-  name: mp-entry-doc-biztalk-to-tibco-platform-migration
+  name: mp-entry-doc-biztalk-to-tibco-control-plane-migration
   title: BizTalk to TIBCO Migration
   description: A strategic guide by TIBCO partner Behaim ITS for migrating from
-    Microsoft BizTalk Server to the TIBCO Platform before BizTalk support ends
-    (mainstream 2028, extended 2030). Covers mapping BizTalk components to TIBCO
-    Platform equivalents (Orchestrations and Pipelines to BW6, Party
+    Microsoft BizTalk Server to the TIBCO Control Plane before BizTalk support
+    ends (mainstream 2028, extended 2030). Covers mapping BizTalk components to
+    TIBCO Control Plane equivalents (Orchestrations and Pipelines to BW6, Party
     Management/EDI/AS2 to BusinessConnect Container Edition, Message Box to
     EMS), an AI-assisted migration methodology using MCP servers to document
     existing BizTalk assets, and a 6-phase staged migration approach that lowers
@@ -27,7 +27,7 @@ metadata:
       - text: TIBCO Blog Post
         url: https://www.tibco.com/blog/2026/04/15/from-legacy-to-cloud-native-a-strategic-guide-to-biztalk-to-tibco-platform-migration/
         icon: docs
-      - text: TIBCO Platform
+      - text: TIBCO Control Plane
         url: https://www.tibco.com/platform
         icon: star
   tags:
@@ -56,9 +56,9 @@ spec:
           description: |
             ## Get  BizTalk to TIBCO Migration added to your TIBCO Developer Hub
 
-            **ID:** mp-entry-doc-biztalk-to-tibco-platform-migration
+            **ID:** mp-entry-doc-biztalk-to-tibco-control-plane-migration
 
-            **Description:** A strategic guide by TIBCO partner Behaim ITS for migrating from Microsoft BizTalk Server to the TIBCO Platform before BizTalk support ends (mainstream 2028, extended 2030). Covers mapping BizTalk components to TIBCO Platform equivalents (Orchestrations and Pipelines to BW6, Party Management/EDI/AS2 to BusinessConnect Container Edition, Message Box to EMS), an AI-assisted migration methodology using MCP servers to document existing BizTalk assets, and a 6-phase staged migration approach that lowers risk. 
+            **Description:** A strategic guide by TIBCO partner Behaim ITS for migrating from Microsoft BizTalk Server to the TIBCO Control Plane before BizTalk support ends (mainstream 2028, extended 2030). Covers mapping BizTalk components to TIBCO Control Plane equivalents (Orchestrations and Pipelines to BW6, Party Management/EDI/AS2 to BusinessConnect Container Edition, Message Box to EMS), an AI-assisted migration methodology using MCP servers to document existing BizTalk assets, and a 6-phase staged migration approach that lowers risk. 
 
             Each item made available to you in the TIBCO® Developer Hub Marketplace is subject to its own individual license. You are responsible for reviewing the specific license terms that apply to each item that you access or use. Cloud Software Group, Inc. and its affiliates: (1) do not make any representation, promises, or guarantees about these items; and (2) are making these items available to you "AS IS," without any warranties or indemnities.
             This item is subject to the following [license](https://github.com/TIBCOSoftware/tibco-developer-hub/blob/main/LICENSE.TXT).

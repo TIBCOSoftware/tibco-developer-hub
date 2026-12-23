@@ -5,8 +5,8 @@ metadata:
   title: Anomaly Detection Sample
   description: This sample uses TIBCO Flogo in tandem with Python Scikit-learn
     open-source machine learning library to demonstrate Artificial Intelligence
-    Machine Learning (AI-ML) in a real-time eventing scenario deployable into
-    the TIBCO Platform.
+    Machine Learning (AI-ML) in a real-time eventing scenario deployable to the
+    TIBCO Control Plane.
   backstage.io/techdocs-ref: dir:.
   tibco.developer.hub/marketplace:
     isNew: false
@@ -46,7 +46,7 @@ spec:
 
             **ID:** mp-entry-flogo-ml-if-anomaly-detection-sample
 
-            **Description:** This sample uses TIBCO Flogo in tandem with Python Scikit-learn open-source machine learning library to demonstrate Artificial Intelligence Machine Learning (AI-ML) in a real-time eventing scenario deployable into the TIBCO Platform. 
+            **Description:** This sample uses TIBCO Flogo in tandem with Python Scikit-learn open-source machine learning library to demonstrate Artificial Intelligence Machine Learning (AI-ML) in a real-time eventing scenario deployable to the TIBCO Control Plane. 
 
             Each item made available to you in the TIBCO® Developer Hub Marketplace is subject to its own individual license. You are responsible for reviewing the specific license terms that apply to each item that you access or use. Cloud Software Group, Inc. and its affiliates: (1) do not make any representation, promises, or guarantees about these items; and (2) are making these items available to you "AS IS," without any warranties or indemnities.
             This item is subject to the following [license](https://github.com/TIBCOSoftware/flogo-enterprise-hub//blob/master/LICENSE).

@@ -6,11 +6,11 @@ metadata:
   description: A best practices guide for modelling API versions in the TIBCO
     Developer Hub catalog. Backstage has no built-in concept of API versions, so
     version has to be modelled explicitly — this guide gives ten conventions for
-    doing it, worked through the TIBCO Platform APIs, which publish thirteen
-    releases side by side. Covers entity naming, freezing specifications,
-    registering a release as a unit, lifecycle and succession metadata, grouping
-    versions in the API Explorer, per-version TechDocs, consumer relations, CI
-    enforcement, and the anti-patterns to avoid.
+    doing it, worked through the TIBCO Control Plane APIs, which publish
+    thirteen releases side by side. Covers entity naming, freezing
+    specifications, registering a release as a unit, lifecycle and succession
+    metadata, grouping versions in the API Explorer, per-version TechDocs,
+    consumer relations, CI enforcement, and the anti-patterns to avoid.
   backstage.io/techdocs-ref: dir:.
   tibco.developer.hub/marketplace:
     isNew: false
@@ -49,7 +49,7 @@ spec:
 
             **ID:** mp-entry-doc-api-versioning-best-practices
 
-            **Description:** A best practices guide for modelling API versions in the TIBCO Developer Hub catalog. Backstage has no built-in concept of API versions, so version has to be modelled explicitly — this guide gives ten conventions for doing it, worked through the TIBCO Platform APIs, which publish thirteen releases side by side. Covers entity naming, freezing specifications, registering a release as a unit, lifecycle and succession metadata, grouping versions in the API Explorer, per-version TechDocs, consumer relations, CI enforcement, and the anti-patterns to avoid. 
+            **Description:** A best practices guide for modelling API versions in the TIBCO Developer Hub catalog. Backstage has no built-in concept of API versions, so version has to be modelled explicitly — this guide gives ten conventions for doing it, worked through the TIBCO Control Plane APIs, which publish thirteen releases side by side. Covers entity naming, freezing specifications, registering a release as a unit, lifecycle and succession metadata, grouping versions in the API Explorer, per-version TechDocs, consumer relations, CI enforcement, and the anti-patterns to avoid. 
 
             Each item made available to you in the TIBCO® Developer Hub Marketplace is subject to its own individual license. You are responsible for reviewing the specific license terms that apply to each item that you access or use. Cloud Software Group, Inc. and its affiliates: (1) do not make any representation, promises, or guarantees about these items; and (2) are making these items available to you "AS IS," without any warranties or indemnities.
             This item is subject to the following [license](https://github.com/TIBCOSoftware/tibco-developer-hub/blob/main/LICENSE.TXT).

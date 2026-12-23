@@ -1,9 +1,9 @@
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
-  name: mp-entry-doc-platform-apis-previous
-  title: Platform APIs
-  description: Definitions of all the APIs in the TIBCO Platform - (version 1.7 - 1.23)
+  name: mp-entry-doc-control-plane-apis-previous
+  title: Control Plane APIs
+  description: Definitions of all the APIs in the TIBCO Control Plane - (version 1.7 - 1.23)
   backstage.io/techdocs-ref: dir:.
   tibco.developer.hub/marketplace:
     isNew: false
@@ -11,12 +11,12 @@ metadata:
     isMultiInstall: true
     imageURL: ""
     moreInfo:
-      - text: TIBCO Platform
+      - text: TIBCO Control Plane
         url: https://www.tibco.com/platform
         icon: star
   tags:
     - devhub-marketplace
-    - platform-apis
+    - control-plane-apis
     - api
 spec:
   owner: group:default/marketplace-entries-group
@@ -33,20 +33,20 @@ spec:
         description:
           type: "null"
           description: |
-            ## Get Platform APIs added to your TIBCO Developer Hub
+            ## Get Control Plane APIs added to your TIBCO Developer Hub
 
-            **ID:** mp-entry-doc-platform-apis-older
+            **ID:** mp-entry-doc-control-plane-apis-previous
 
-            **Description:** Definitions of all the APIs in the TIBCO Platform 
+            **Description:** Definitions of all the APIs in the TIBCO Control Plane
 
             Each item made available to you in the TIBCO® Developer Hub Marketplace is subject to its own individual license. You are responsible for reviewing the specific license terms that apply to each item that you access or use. Cloud Software Group, Inc. and its affiliates: (1) do not make any representation, promises, or guarantees about these items; and (2) are making these items available to you "AS IS," without any warranties or indemnities.
             This item is subject to the following [license](https://github.com/TIBCOSoftware/tibco-developer-hub/blob/main/LICENSE.TXT).
 
             **By accessing or using this item, you agree to assume full responsibility for its proper use and compliance with all applicable license terms.**
         platformVersion:
-          title: Platform Version
+          title: Control Plane Version
           type: string
-          description: Select the platform version for which you want to install the APIs
+          description: Select the Control Plane version for which you want to install the APIs
           enum:
             - '17'
             - '18'
@@ -108,11 +108,11 @@ spec:
         url: /api-docs?filters%5Bkind%5D=api&filters%5Buser%5D=all&limit=20
         icon: kind:api
       - icon: kind:api
-        title: Open TIBCO Platform API
-        url: ${{ "/catalog/default/api/tibco-platform-api-" + parameters.platformVersion + "/definition" }}
+        title: Open TIBCO Control Plane API
+        url: ${{ "/catalog/default/api/" + ("control-plane" if (parameters.platformVersion | int) >= 123 else "tibco-platform") + "-api-" + parameters.platformVersion + "/definition" }}
       - icon: kind:api
         title: Open BW6 Capability API
-        url: ${{ "/catalog/default/api/bwce-capability-api-" + parameters.platformVersion + "/definition" }}
+        url: ${{ "/catalog/default/api/" + ("bw6" if (parameters.platformVersion | int) >= 123 else "bwce") + "-capability-api-" + parameters.platformVersion + "/definition" }}
       - icon: kind:api
         title: Open Flogo Capability API
         url: ${{ "/catalog/default/api/flogo-capability-api-" + parameters.platformVersion + "/definition" }}

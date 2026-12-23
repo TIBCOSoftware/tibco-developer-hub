@@ -17,14 +17,14 @@ spec:
     - ./mp-entry-if-advanced-ems.yaml
     - ./mp-entry-if-advanced-flogo-ems.yaml
     - ./mp-entry-if-import-api.yaml
-    - ./mp-entry-if-tibco-platform.yaml
+    - ./mp-entry-if-tibco-control-plane.yaml
     - ./mp-entry-ssf-build-deploy-flogo-app.yaml
     - ./mp-entry-ssf-build-deploy-bw5ce-app.yaml
     - ./mp-entry-ssf-publish-markdown-doc.yaml
-    - ./mp-entry-doc-platform-apis-123.yaml
+    - ./mp-entry-doc-control-plane-apis-123.yaml
     - ./mp-entry-sample-flogo-mcp-customer360.yaml
-    - ./mp-entry-platform-cli-provisioning-example.yaml
-    - ./mp-entry-doc-platform-provisioner.yaml
+    - ./mp-entry-control-plane-cli-provisioning-example.yaml
+    - ./mp-entry-doc-control-plane-provisioner.yaml
     - ./mp-entry-doc-helm-charts.yaml
     - ./mp-entry-doc-mcp-hub-use-cases.yaml
     - ./mp-entry-template-flogo-rest-basic.yaml
@@ -36,7 +36,7 @@ spec:
     - ./mp-entry-template-flogo-unit-testing.yaml
     - ./mp-entry-template-flogo-unit-testing-debug.yaml
     - ./mp-entry-doc-example-makedoc.yaml
-    - ./mp-entry-doc-biztalk-to-tibco-platform-migration.yaml
+    - ./mp-entry-doc-biztalk-to-tibco-control-plane-migration.yaml
     - ./mp-entry-flogo-ml-if-anomaly-detection-sample.yaml
     - ./mp-entry-ai-powered-visual-prompt-engine-flogo.yaml
     - ./mp-entry-flogo-extension-generators.yaml
@@ -58,11 +58,11 @@ spec:
     - ./mp-entry-doc-gems-quickstart.yaml
     - ./mp-entry-doc-grv-quickstart.yaml
     - ./mp-entry-bw6-skill-library.yaml
-    - ./mp-entry-platform-skill-library.yaml
+    - ./mp-entry-control-plane-skill-library.yaml
     - ./mp-entry-bw6-design-assistant-prompt-library.yaml
     - ./mp-entry-tessa-prompt-library.yaml
     - ./mp-entry-sample-flogo-custom-log-palette.yaml
     - ./mp-entry-sample-smart-routing.yaml
     - ./mp-entry-sample-prowess-tp-cicd-pipelines.yaml
     - ./mp-entry-bw-logic-ai-generator.yaml
-    - ./doc-platform-previous-apis.yaml
+    - ./doc-control-plane-previous-apis.yaml

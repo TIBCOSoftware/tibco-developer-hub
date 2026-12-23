@@ -21,7 +21,7 @@ metadata:
       - icon: github
         text: Marketplace Source
         url: https://github.com/TIBCOSoftware/tibco-developer-hub-marketplace/blob/main/businessworks/smart-routing/
-      - text: TIBCO Platform
+      - text: TIBCO Control Plane
         url: https://www.tibco.com/platform
         icon: star
   tags:
