@@ -74,7 +74,7 @@ spec:
         url: /catalog/default/api/bw5ce-capability-api-123/definition
       - icon: kind:api
         title: Open BW6 Capability API
-        url: /catalog/default/api/bwce-capability-api-123/definition
+        url: /catalog/default/api/bw6-capability-api-123/definition
       - icon: kind:api
         title: Open Flogo Capability API
         url: /catalog/default/api/flogo-capability-api-123/definition
